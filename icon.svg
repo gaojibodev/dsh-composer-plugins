@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Composer stats">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0f766e"/>
+  <path d="M16 40h8v8h-8z" fill="#ffffff"/>
+  <path d="M28 28h8v20h-8z" fill="#a7f3d0"/>
+  <path d="M40 18h8v30h-8z" fill="#ffffff"/>
+</svg>

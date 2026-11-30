@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Composer Stats",
+    "description": "Shows account balance, session token cost and context pressure under the composer."
+  }
+}
