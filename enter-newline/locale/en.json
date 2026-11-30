@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Enter Inserts Newline",
+    "description": "Plain Enter inserts a line break in the chat composer instead of sending; use the Send button to submit."
+  }
+}

@@ -1,6 +1,19 @@
 # dsh-dock-stats
 
-给 **DeepSeek Harness（DSH）** 用的输入框统计条：把「余额 / 今日费用 / 本次费用 / 上下文压力」直接压在输入框上方，省得来回翻设置页；右侧另有三颗可自定义的快捷按钮。
+给 **DeepSeek Harness（DSH）** 用的两个小插件，放在同一个仓库里：
+
+| 目录 | 插件 | 一句话 |
+|---|---|---|
+| 根目录 | `dsh-dock-stats` | 输入框上方的统计条：余额 / 今日费用 / 本次费用 / 上下文压力，右侧三颗可自定义的快捷按钮 |
+| [`enter-newline/`](./enter-newline) | `enter-newline` | 输入框里按回车是换行，不是发送 |
+
+两者互不依赖，可以只装其中一个。
+
+---
+
+# 插件一：输入框统计条（dsh-dock-stats）
+
+把「余额 / 今日费用 / 本次费用 / 上下文压力」直接压在输入框上方，省得来回翻设置页。
 
 只读本地会话日志，不发任何网络请求（余额除外，走 DSH 账户服务）。
 
@@ -30,12 +43,12 @@
 ```js
 {
   text: '插入的正文',
-  label: '菜单里显示的标题',      // 可省，省了显示 text
-  hint: '鼠标悬停的第二行说明',    // 可省
-  color: '#92400e',              // 菜单文字色
-  tint: 'rgba(146, 64, 14, 0.07)',   // 常态底色
+  label: '菜单里显示的标题',            // 可省，省了显示 text
+  hint: '鼠标悬停的第二行说明',          // 可省
+  color: '#92400e',                    // 菜单文字色
+  tint: 'rgba(146, 64, 14, 0.07)',      // 常态底色
   hoverTint: 'rgba(146, 64, 14, 0.16)', // 悬停底色
-  dividerBefore: true,           // 在这一项前面加一条分隔线
+  dividerBefore: true,                 // 在这一项前面加一条分隔线
 }
 ```
 
@@ -52,33 +65,38 @@
 
 每条 assistant 消息按**它自己那次请求的时间**计价，所以跨时段的会话不会被一刀切成同一个价。
 
-节假日表 `HOLIDAYS` / `MAKEUP_WORKDAYS` 在 `index.js` 里，已覆盖 2026–2027，**每年国务院公布放假安排后需要手工更新**，否则费用会在节假日按高峰价偏高。
+节假日表 `HOLIDAYS` / `MAKEUP_WORKDAYS` 在 `index.js` 里，已覆盖 2026–2027，**每年国务院公布放假安排后需要手工更新**，否则节假日会按高峰价偏高。
 
 ## 安装
 
-和普通 DSH 插件一样走 bundle 机制：
+两个插件都走 DSH 的 bundle 机制。以截图里的 profile（`~/.dsh/profiles/desktop`）为例：
 
-1. 把仓库放到任意目录；
-2. 在 profile（如 `~/.dsh/profiles/desktop`）的 `package.json` 里：
+```json
+{
+  "dependencies": {
+    "@local/dsh-dock-stats": "link:<仓库绝对路径>",
+    "@local/enter-newline": "link:<仓库绝对路径>/enter-newline"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": ["@local/dsh-dock-stats", "@local/enter-newline"]
+    }
+  }
+}
+```
 
-   ```json
-   {
-     "dependencies": { "@local/dsh-dock-stats": "link:<仓库绝对路径>" },
-     "dsh": { "profile": { "bundles": ["@local/dsh-dock-stats"] } }
-   }
-   ```
+然后在 profile 目录执行 `pnpm install`，重启 DSH。
 
-3. 在该 profile 目录执行 `pnpm install`，重启 DSH。
+插件由各自的 `cordis.patch.yml` 注册。本仓库里：
 
-插件由包内 `cordis.patch.yml` 注册；`index.js` 是宿主侧（注册两条只读接口 `/dsh-dock-stats/pressure`、`/dsh-dock-stats/today`），`client.js` 是界面侧（注入 `conversation.input.dock` 与 `conversation.composer.dock` 两个插槽）。
+- `index.js` 宿主侧，注册两条只读接口 `/dsh-dock-stats/pressure`、`/dsh-dock-stats/today`；
+- `client.js` 界面侧，注入 `conversation.input.dock` 与 `conversation.composer.dock` 两个插槽。
 
 ## 配置
 
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `sessionsRoot` | `~/.dsh/sessions` | 会话日志根目录，「今日费用」扫这里。DSH 数据目录被搬过（例如放到别的盘）时需要显式指定 |
-
-在 profile 的 `cordis.patch.yml` 里写：
 
 ```yaml
 - id: dsh-dock-stats
@@ -101,6 +119,47 @@
 - 唯一的网络调用是读取账户余额，走 DSH 已登录的账户服务；
 - 会话日志里含有对话正文，插件只提取 `usage` 数字，不读取也不记录文本。
 
-## License
+---
+
+# 插件二：回车换行（enter-newline）
+
+输入框里按 **Enter 是换行**，不再直接发送；发送改用 **Ctrl+Enter**。
+
+这个改动只影响聊天输入框，不影响其他任何输入区域。
+
+## 行为细节
+
+| 情形 | 结果 |
+|---|---|
+| 输入框里按 `Enter` | 插入换行 |
+| `Ctrl+Enter` / `Cmd+Enter` | 正常发送（原快捷键保留） |
+| `Shift+Enter` | 换行（本来就是换行，原样放行） |
+| 中文输入法还在拼字时按 `Enter` | 交给输入法上屏，不拦截 |
+| `/` 命令菜单或 `@` 提及菜单打开时按 `Enter` | 接受当前候选，不拦截 |
+| 输入框以外的 `Enter` | 完全不处理 |
+
+## 实现方式
+
+监听 `keydown` 捕获阶段，把输入框内不带修饰键的 `Enter` 转成一次合成的 **Shift+Enter** 事件——编辑器本来就会把 Shift+Enter 解析成换行，所以不需要调用编辑器内部 API，草稿的光标位置和撤销历史都不受影响。
+
+```
+[data-composer-input]  只处理这个输入框内的按键
+[data-trigger-menu]    菜单打开时放行（Enter = 选择候选）
+```
+
+宿主侧 `index.js` 是空实现，行为全在 `client.js`。
+
+## 安装
+
+见上面「安装」一节，把 `@local/enter-newline` 加进 dependencies 与 bundles 即可。
+
+## 已知限制
+
+- 依赖 DSH 输入框的 `data-composer-input` 属性与「Shift+Enter = 换行」这一内建行为；未来版本若改动这两处，插件会退化为「回车照常发送」，不会破坏输入。
+- 与「Enter 发送」类插件互斥。
+
+---
+
+# License
 
 MIT
