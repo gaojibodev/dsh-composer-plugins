@@ -1,13 +1,25 @@
-# dsh-dock-stats
+# dsh-composer-plugins
 
-给 **DeepSeek Harness（DSH）** 用的两个小插件，放在同一个仓库里：
+给 **DeepSeek Harness（DSH）** 用的两个输入框（composer）插件。它们互不依赖，可以只装其中一个。
 
-| 目录 | 插件 | 一句话 |
+| 目录 | 插件 id | 一句话 |
 |---|---|---|
-| 根目录 | `dsh-dock-stats` | 输入框上方的统计条：余额 / 今日费用 / 本次费用 / 上下文压力，右侧三颗可自定义的快捷按钮 |
-| [`enter-newline/`](./enter-newline) | `enter-newline` | 输入框里按回车是换行，不是发送 |
+| 根目录（`./`） | `@local/dsh-dock-stats` | 输入框上方的统计条：余额 / 今日费用 / 本次费用 / 上下文压力，右侧三颗可自定义的快捷按钮 |
+| [`enter-newline/`](./enter-newline) | `@local/enter-newline` | 输入框里按回车是换行，不是发送 |
 
-两者互不依赖，可以只装其中一个。
+## 仓库结构
+
+```
+dsh-composer-plugins/
+├── package.json           ← dock-stats 插件包（仓库根就是一个完整插件包）
+├── index.js  client.js    宿主侧注册两条只读接口 / 界面侧注入两个插槽
+├── locale/  icon.svg  cordis.patch.yml
+├── enter-newline/         ← 第二个独立插件包，结构与上面同构
+├── LICENSE
+└── README.md
+```
+
+> 仓库根目录**就是** `dsh-dock-stats` 插件包本体（`package.json` 在根上，不是子目录），这样 profile 里已有的 `link:…/dsh-dock-stats` 不用改动；`enter-newline/` 是平级的第二个插件包，单独 `link` 即可。
 
 ---
 
