@@ -19,7 +19,7 @@ dsh-composer-plugins/
 └── README.md
 ```
 
-> 仓库根目录**就是** `dsh-dock-stats` 插件包本体（`package.json` 在根上，不是子目录），这样 profile 里已有的 `link:…/dsh-dock-stats` 不用改动；`enter-newline/` 是平级的第二个插件包，单独 `link` 即可。
+> 仓库根目录**就是** `dsh-dock-stats` 插件包本体（`package.json` 在根上，不是子目录），所以你 clone 下来后按目录名 `link` 即可；`enter-newline/` 是平级的第二个插件包，单独 `link` 即可。
 
 ---
 
