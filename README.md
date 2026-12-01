@@ -172,6 +172,13 @@ dsh-composer-plugins/
 
 ---
 
+# 相关仓库
+
+- [dsh-mech-compact](https://github.com/gaojibodev/dsh-mech-compact) — `/digest` 机械压缩插件，统计条「上下文压缩」按钮里的命令来自它
+- [dsh-app-import](https://github.com/gaojibodev/dsh-app-import) — 把 DeepSeek App 导出的会话导入 DSH 会话
+
+---
+
 # License
 
 MIT
